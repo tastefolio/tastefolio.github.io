@@ -8,6 +8,29 @@ export const GH = `https://github.com/${REPO}`;
 // Votes and comments live in GitHub Discussions through giscus (giscus.app): one thread per skill, titled
 // "skills/<slug>", in this category. The build counts each thread's 👍 (scripts/votes.mjs) for the Top rated order.
 export const GISCUS = { repo: REPO, repoId: 'R_kgDOVMtElw', category: 'Announcements', categoryId: 'DIC_kwDOVMtEl84DIyal' };
+// Yektanet recommendations: the loader goes in every page's head and fills the box at the end of the main
+// content (PAGE_ASIDE) on the home, guide and skill pages.
+const YEKTANET = `<script>
+  !function(e,t,n){
+    e.yektanetAnalyticsObject=n,
+    e[n]=e[n]||function(){e[n].q.push(arguments)},
+    e[n].q=e[n].q||[];
+    var a=t.getElementsByTagName("head")[0],
+      r=new Date,
+      c="https://cdn.yektanet.ir/superscript-v2/6uPWO4CI/native-49704/yn_pub.js?v="
+        +r.getFullYear().toString()+"0"+r.getMonth()+"0"+r.getDate()+"0"+r.getHours(),
+      s=t.createElement("link");
+    s.rel="preload",
+    s.as="script",
+    s.href=c,
+    a.appendChild(s);
+    var l=t.createElement("script");
+    l.async=!0,
+    l.src=c,
+    a.appendChild(l);
+  }(window,document,"yektanet");
+</script>`;
+const PAGE_ASIDE = '<aside class="page-aside"><div id="pos-article-display-124702"></div></aside>';
 
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fill = (s, vars) => s.replace(/\{(\w)\}/g, (_, k) => vars[k] ?? '');
@@ -88,6 +111,7 @@ export function layout(ctx, { lang, title, desc, path, body, ogImage, bodyClass 
 <link rel="stylesheet" href="/assets/gallery.css?v=${ctx.version}">
 <script>try{var m=localStorage.getItem('tastefolio:theme');if(m)document.documentElement.dataset.theme=m;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <script src="/assets/gallery.js?v=${ctx.version}" defer></script>
+${YEKTANET}
 </head>
 <body class="${bodyClass}">
 <a class="skip" href="#main">${t.skip}</a>
@@ -243,6 +267,7 @@ export function home(ctx, lang) {
       ${ordered.map((s, i) => card(ctx, s, lang, i)).join('\n')}
     </div>
     <div class="empty" data-empty hidden><p>${t.empty}</p><button type="button" class="btn btn-line" data-clear>${t.clear}</button></div>
+    ${PAGE_ASIDE}
     <dialog class="vote-dialog" data-vote-dialog aria-labelledby="vote-title" data-tpl-title="${esc(t.voteTitle)}" data-tpl-label="${esc(t.voteOpen)}" data-tpl-votes="${esc(t.votes)}" data-tpl-vote-one="${esc(t.voteOne)}"><div class="vote-in">
       <div class="vote-head">
         <h2 id="vote-title" class="h3" data-vote-title></h2>
@@ -359,6 +384,8 @@ export function detail(ctx, s, lang) {
       <ul class="files">${s.files.map((f) => `<li><a href="${GH}/blob/main/skills/${s.slug}/${f}"><code>${esc(f)}</code></a></li>`).join('')}</ul>
     </section>
 
+    ${PAGE_ASIDE}
+
     <section class="rate" id="rate" aria-labelledby="rate-h">
       <h2 id="rate-h" class="h3">${t.rateTitle}</h2>
       <p class="muted">${esc(t.rateLead)}</p>
@@ -397,7 +424,7 @@ export function installTabs(slug, lang) {
 // ------------------------------------------------------------------ guide & 404
 export function guide(ctx, lang) {
   const t = T[lang];
-  const body = `<article class="guide"><div class="wrap guide-in">${guideBody(ctx, lang, { codeBlock: (code, l = lang) => codeBlock(code, l), installTabs, href, esc, digits })}</div></article>`;
+  const body = `<article class="guide"><div class="wrap guide-in">${guideBody(ctx, lang, { codeBlock: (code, l = lang) => codeBlock(code, l), installTabs, href, esc, digits })}${PAGE_ASIDE}</div></article>`;
   return layout(ctx, { lang, title: `${t.guideTitle} · ${t.siteName}`, desc: t.metaDesc, path: '/guide/', body, bodyClass: 'page-guide' });
 }
 

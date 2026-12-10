@@ -378,4 +378,15 @@ html:has(.vote-dialog[open]) { overflow: hidden; }
 .choose tr:last-child > * { border-bottom: 0; }
 @media (max-width: 860px) { .guide-in { grid-template-columns: minmax(0, 1fr); } .toc { position: static; } }
 
+/* Side box at the end of the main content (home, guide, skill pages). What loads into it has dark text, so in the
+   dark theme it stays on a light card; it takes no space while empty. */
+.page-aside:has(> :not(:empty)) { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+[data-theme="dark"] .page-aside:has(> :not(:empty)) { border-color: transparent; background: #f3f1ec; }
+.browse .page-aside:has(> :not(:empty)) { margin-bottom: 72px; }
+.detail .page-aside:has(> :not(:empty)) { margin-bottom: 56px; }
+.guide-in > .page-aside { grid-column: 2; max-width: 78ch; }
+.guide-in:has(> .page-aside > :empty) { row-gap: 0; }
+@media (max-width: 860px) { .guide-in > .page-aside { grid-column: auto; } }
+@media (max-width: 640px) { .page-aside:has(> :not(:empty)) { padding: 12px; } }
+
 .nf { padding: 120px 0; }

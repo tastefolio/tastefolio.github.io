@@ -63,6 +63,8 @@ async function withPage(options, fn) {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', colorScheme: 'light', ...options });
   ctx.setDefaultTimeout(10_000);
   ctx.setDefaultNavigationTimeout(30_000);
+  // The third-party recommendations widget is not part of the gallery: keep it (and its network) out of the tests.
+  await ctx.route(/^https:\/\/cdn\.yektanet\.(ir|com)\//, (r) => r.abort());
   const page = await ctx.newPage();
   const where = () => page.url().replace(base, '');
   page.on('pageerror', (e) => failures.push(`${where()}: uncaught ${e.message}`));
